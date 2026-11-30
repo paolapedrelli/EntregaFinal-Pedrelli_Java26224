@@ -1,9 +1,9 @@
-package util;
+package com.preentrega.util;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
-import exception.StockInsuficienteException;
+import com.preentrega.exception.StockInsuficienteException;
 
 
 

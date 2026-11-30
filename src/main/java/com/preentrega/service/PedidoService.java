@@ -1,12 +1,18 @@
-package service;
+package com.preentrega.service;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import exception.StockInsuficienteException;
-import model.DetallePedido;
-import model.Pedido;
-import model.Producto;
+import com.preentrega.exception.StockInsuficienteException;
+
+import com.preentrega.model.DetallePedido;
+import com.preentrega.model.Pedido;
+import com.preentrega.model.Producto;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
 
 
 public class PedidoService {
@@ -27,9 +33,19 @@ public Pedido crearPedido() {
     pedido.setId(contadorId);
     contadorId++;
 
-    
+    pedidos.add(pedido);
 
     return pedido;
+}
+
+public Pedido obtenerPorId(int id) {
+    for (Pedido pedido : pedidos) {
+        if (pedido.getId() == id) {
+            return pedido;
+        }
+    }
+
+    throw new IllegalArgumentException("No se encontró el pedido con id " + id);
 }
 
 public void agregarProducto (Pedido pedido, int idProducto, int cantidad) {
@@ -41,8 +57,15 @@ public void agregarProducto (Pedido pedido, int idProducto, int cantidad) {
         
     }    
      
-    if (cantidad > producto.getStock()) {
-        
+    int cantidadTotal = cantidad;
+
+    for (DetallePedido detalleExistente : pedido.getDetalles()) {
+        if (detalleExistente.getProducto().getId() == idProducto) {
+            cantidadTotal += detalleExistente.getCantidad();
+        }
+    }
+
+    if (cantidadTotal > producto.getStock()) {
         throw new StockInsuficienteException(
             "Stock Insuficiente. Stock disponible: " + producto.getStock());
     }
@@ -52,7 +75,7 @@ public void agregarProducto (Pedido pedido, int idProducto, int cantidad) {
     pedido.agregarDetalle(detalle);
 }
 
-
+@Transactional
 public void confirmarPedido(Pedido pedido) {
 
     if (pedido.getDetalles().isEmpty()) {
@@ -67,6 +90,7 @@ public void confirmarPedido(Pedido pedido) {
         int cantidad = detalle.getCantidad();
 
         producto.setStock(producto.getStock() - cantidad);
+        productoService.guardar(producto);
     }
 
     pedidos.add(pedido);
