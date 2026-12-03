@@ -3,9 +3,6 @@ package com.preentrega.util;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
-import com.preentrega.exception.StockInsuficienteException;
-
-
 
 public class Validador {
     // Validaciones de datos del producto
@@ -27,11 +24,9 @@ public class Validador {
         }
     }
 
-    public static void validarStock( int stock){
-        // stock negativo no es valido
-        // usamos nuestra excepcion personalizada
-        if (stock < 0){
-            throw new StockInsuficienteException("El stock no puede ser negativo.");
+    public static void validarStock(int stock) {
+        if (stock < 0) {
+            throw new IllegalArgumentException("El stock no puede ser negativo.");
         }
     }
 

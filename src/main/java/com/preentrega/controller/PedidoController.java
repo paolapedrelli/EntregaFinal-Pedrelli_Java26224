@@ -42,4 +42,12 @@ public class PedidoController {
 
         pedidoService.agregarProducto(pedido, idProducto, cantidad);
     }
+
+    @PostMapping("/{idPedido}/confirmar")
+    public void confirmarPedido(@PathVariable int idPedido) {
+
+        Pedido pedido = pedidoService.obtenerPorId(idPedido);
+
+        pedidoService.confirmarPedido(pedido);
+    }
 }
